@@ -136,11 +136,16 @@ static int handle_r(request_rec *r)
   char *s = (char*) apr_pcalloc(pool, sizeof(char)*8);
   apr_snprintf(s,8,"%d",conf->sid);
   apr_table_t *table = r->connection->notes;
-  apr_table_setn(table,"sid",  s );
 
-  apr_atomic_add32(&data->counter,1);
-
-  ap_log_error(APLOG_MARK,APLOG_DEBUG|APLOG_NOERRNO, 0 ,NULL, "%s: handling IN %s (%s) = %d", MOD_NAME, conf->name, s, data->counter);
+  const char *existing_sid = apr_table_get(table, "sid");
+  if (existing_sid == NULL) {
+    apr_table_setn(table,"sid",  s );
+    apr_atomic_add32(&data->counter,1);
+    ap_log_error(APLOG_MARK,APLOG_DEBUG|APLOG_NOERRNO, 0 ,NULL, "%s: handling IN %s (%s) = %d", MOD_NAME, conf->name, s, data->counter);
+  }
+  else {
+    ap_log_error(APLOG_MARK,APLOG_DEBUG|APLOG_NOERRNO, 0 ,NULL, "%s: sid already exists = %d", MOD_NAME, conf->name, s);
+  }
 
   return DECLINED;
 }
