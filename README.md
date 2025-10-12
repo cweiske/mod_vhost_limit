@@ -1,10 +1,26 @@
 # mod_vhost_limit for Apache >= 2.4
 
-Since Apache 2.4, there have been some changes that broke or at least made some of the modules to "not work" correctly.
+## Overview
 
-So, i've rewritten the mod to work correctly with the new Apache and with other MPMs (such as the Event MPM). The main difference now, is that the mod is written in C++ which makes the compiling process a little different.
+This code is forked from [IvnSoft](https://github.com/IvnSoft/mod_vhost_limit).
 
-To compile, clone the repo and make. Then install and launch.
+Apache 2.4 uses `MaxRequestWorkers` to effectively set the maximum number of
+client connections to a server, to prevent an out of control web site from
+taking all available resources on the server and causing the server to crash.
+
+However, if you have more than one virtual host, it is not possible to control
+the number of connections *per virtual host,* so a multi-tenant Apache server
+will allow one virtual host to take over all connections, effecting preventing
+other tenants on the server from responding to requests.
+
+`mod_vhost_limit` allows you to set the maximum number of connections on a
+per-virtual-host basis using the `MaxVhostClients` directive. If a virtual host
+exceeds that limit, clients will get a 503 error.
+
+## Compiling
+
+To compile, install the `httpd-devel` (Redhat) or `apache2-dev` (Debian)
+package, clone the repo and make. Then install and launch.
 
 ```bash
 $ git clone https://github.com/IvnSoft/mod_vhost_limit
@@ -22,7 +38,7 @@ $ make
 
 g++ -c -I/usr/include/httpd/ -I/usr/include/apr-1/ -fPIC mod_vhost_limit.cpp
 g++ -c -I/usr/include/httpd/ -I/usr/include/apr-1/ -fPIC shm.cpp
-g++ -shared -o mod_vhost_limit.so mod_vhost_limit.o shm.o 
+g++ -shared -o mod_vhost_limit.so mod_vhost_limit.o shm.o
 
 $ ls -las
 total 72
@@ -72,8 +88,9 @@ $ tail /var/log/httpd/error_log
 [today's date] [core:notice] [pid 126265:tid 126265] AH00094: Command line: '/usr/sbin/httpd -D FOREGROUND'
 </pre>
 
-The highlighted line is the mod letting you know it is initialized with its own memory block.
-To make it DO something, you need to use the only directive supported (for now) inside a VirtualHost block :
+The highlighted line is the mod letting you know it is initialized with its own
+memory block. To make it DO something, you need to use the only directive
+supported (for now) inside a VirtualHost block:
 
 ```apache
 <VirtualHost *>
@@ -89,6 +106,11 @@ To make it DO something, you need to use the only directive supported (for now) 
 And restart httpd/apache.
 <b>MaxVhostClients</b> will set a maximum number of connections to be accepted for that vhost.
 
-Everytime you get a visit, a per-vhost counter will increment. When that connection is finished, the counter will decrement. In this case, we are limiting the vhost to 3 simultaneous connections, and every excess visit will receive a `HTTP_SERVICE_UNAVAILABLE` response.
+Everytime you get a visit, a per-vhost counter will increment. When that
+connection is finished, the counter will decrement. In this case, we are
+limiting the vhost to 3 simultaneous connections, and every excess visit will
+receive a `HTTP_SERVICE_UNAVAILABLE` response.
 
-> Please note : Using a fastcgi script (e.g. mod_fcgi/php-fpm) might not close the connection immediately after finished. It might take a little longer. So if you are testing, have this in mind before thinking something broke.
+> Please note : Using a fastcgi script (e.g. mod_fcgi/php-fpm) might not close
+> the connection immediately after finished. It might take a little longer. So
+> if you are testing, have this in mind before thinking something broke.
