@@ -1,7 +1,7 @@
 
 #include "httpd.h"
 #include "http_log.h"
-#include "apr-1/apr_shm.h"
+#include "apr_shm.h"
 #include "shm.h"
 
 APLOG_USE_MODULE(vhost_limit);

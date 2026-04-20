@@ -24,7 +24,7 @@
 #include "apr_atomic.h"
 #include "http_connection.h"
 #include "http_log.h"
-#include "apr-1/apr_strings.h"
+#include "apr_strings.h"
 #include "shm.h"
 
 #define VERSION             0.3

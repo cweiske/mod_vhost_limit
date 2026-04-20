@@ -71,8 +71,8 @@ $ systemctl restart httpd
 ## Debian/Ubuntu:
 
 ```bash
-$ cp -f mod_vhost_limit.so //usr/lib/apache2/modules/
-$ echo -e "\nLoadModule vhost_limit_module modules/mod_vhost_limit.so" >> /etc/apache2/mods-available/vhost_limit.load
+$ cp -f mod_vhost_limit.so /usr/lib/apache2/modules/
+$ echo -e "\nLoadModule vhost_limit_module /usr/lib/apache2/modules/mod_vhost_limit.so" >> /etc/apache2/mods-available/vhost_limit.load
 $ a2enmod vhost_limit
 $ systemctl restart apache2
 ```
