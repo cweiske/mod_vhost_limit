@@ -1,6 +1,6 @@
 /*
  *
- * Author           : Ivan Barrera (Bruce) 
+ * Author           : Ivan Barrera (Bruce)
  * Updated          : 2020.08.09
  * Status           : WIP
  * Current Version  : v0.3
@@ -30,7 +30,7 @@
 #define VERSION             0.3
 #define MOD_NAME            "mod_vhost_limit"
 
-extern "C" 
+extern "C"
 {
   APLOG_USE_MODULE(vhost_limit);
 
@@ -48,7 +48,7 @@ extern "C"
     STANDARD20_MODULE_STUFF,
     NULL,
     NULL,
-    create_vhost_limit_config, 
+    create_vhost_limit_config,
     NULL,
     vhost_limit_cmds,
 	register_hooks
@@ -84,7 +84,7 @@ static const char *max_vhost_clients_set(cmd_parms *cmd, void *dummy, const char
 	{
         return "MaxVhostClients must be an integer greater than 0";
     }
-	else 
+	else
 	{
         conf->max_clients = val;
         conf->mode = 1;
@@ -150,7 +150,7 @@ static int handle_r(request_rec *r)
   return DECLINED;
 }
 
-static int pre_close(conn_rec *c) 
+static int pre_close(conn_rec *c)
 {
   const char *tid = apr_table_get( c->notes , "sid" );
 
@@ -175,4 +175,3 @@ void register_hooks(apr_pool_t* p)
 
   ap_hook_pre_close_connection(pre_close, NULL, NULL, APR_HOOK_REALLY_FIRST);
 }
-

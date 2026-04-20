@@ -17,33 +17,32 @@ c_shm_pool::c_shm_pool(apr_pool_t *p, apr_size_t shm_size)
   int t;
 
   status = apr_shm_create(&shm, shm_size, NULL, p);
-  if (status != APR_SUCCESS) 
+  if (status != APR_SUCCESS)
   {
       ap_log_error(APLOG_MARK, APLOG_ERR, 0, NULL, "%s: Error creating shm block",MOD_NAME);
-      return; 
+      return;
   }
   retsize = apr_shm_size_get(shm);
-  if (retsize != shm_size) 
+  if (retsize != shm_size)
   {
       ap_log_error(APLOG_MARK, APLOG_ERR, 0, NULL, "%s: Error allocating shared memory block",MOD_NAME);
       return;
   }
 
   base = apr_shm_baseaddr_get(shm);
-  if (base == NULL) 
+  if (base == NULL)
   {
       ap_log_error(APLOG_MARK, APLOG_ERR, 0, NULL, "%s: Error creating status block",MOD_NAME);
       return;
   }
   memset(base, 0, retsize);
-	  
+
   ap_log_error(APLOG_MARK, APLOG_NOERRNO|APLOG_NOTICE, 0, NULL, "%s: Created SHM block at 0x%pp , size %d",MOD_NAME, base, retsize);
 
 }
 
-c_shm_pool::~c_shm_pool() 
+c_shm_pool::~c_shm_pool()
 {
 
 
 }
-

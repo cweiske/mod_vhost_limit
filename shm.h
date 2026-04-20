@@ -14,4 +14,3 @@ class c_shm_pool
   c_shm_pool *next;
 
 };
-
