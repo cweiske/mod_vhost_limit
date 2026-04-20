@@ -129,7 +129,7 @@ static int handle_r(request_rec *r)
 
   if (data->counter >= conf->max_clients)
   {
-    ap_log_error(APLOG_MARK, APLOG_WARNING, 0,NULL,"%s: Access to %s deferred, Max Clients %d exceeded (%d currently)",MOD_NAME, conf->name, conf->max_clients, data->counter);
+    ap_log_error(APLOG_MARK, APLOG_INFO, 0,NULL,"%s: Access to %s deferred, Max Clients %d exceeded (%d currently)",MOD_NAME, conf->name, conf->max_clients, data->counter);
     return HTTP_SERVICE_UNAVAILABLE;
   }
 
